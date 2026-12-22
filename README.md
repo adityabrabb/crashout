@@ -83,8 +83,8 @@ a good form to ask an agent for: *write ten breakages for this change*.
 - **Installed packages** (`node_modules`, `.venv`, `venv`, `vendor`, `Pods`)
   are linked into each copy, not copied. If your tests need another ignored
   file or folder, name it: `--with .env`.
-- **A test that never ends** counts as noticed, after five times the normal
-  time or 20 seconds.
+- **A test that never ends** counts as noticed. It gets five times the normal
+  time, and at least 20 seconds.
 - **It ends with** 0 when your tests noticed everything, 1 when they missed
   something and 2 when it could not try.
 - **Your tests run on broken code.** Do not use it with tests that reach a real

@@ -1,7 +1,6 @@
 """Throwaway copies of a project. The original is never touched."""
 import os
 import shutil
-import subprocess
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -10,6 +9,8 @@ from pathlib import Path
 from .project import Project
 
 WINDOWS = os.name == 'nt'
+if WINDOWS:
+    import _winapi
 
 
 @contextmanager
@@ -36,9 +37,8 @@ def copy_of(project: Project, extra: list[str]) -> Iterator[Path]:
 
 def link(source: Path, target: Path) -> None:
     """Make a folder appear in two places."""
-    if not WINDOWS:
+    if WINDOWS:
+        # ----- a junction needs no special rights, a symbolic link does
+        _winapi.CreateJunction(str(source), str(target))
+    else:
         target.symlink_to(source, target_is_directory=True)
-        return
-    # ----- a junction needs no special rights, a symbolic link does
-    subprocess.run(['cmd', '/c', 'mklink', '/J', str(target), str(source)],
-                   check=True, capture_output=True)

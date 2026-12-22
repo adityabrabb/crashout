@@ -10,8 +10,9 @@ class Project:
 
     def __init__(self, folder: Path) -> None:
         self.folder = folder
-        top = self.git('rev-parse', '--show-toplevel').strip()
-        self.folder = Path(top)
+        # ----- a project can be one folder of a larger repository
+        self.inside = self.git('rev-parse', '--show-prefix').strip()
+        self.folder = Path(self.git('rev-parse', '--show-toplevel').strip())
 
     def git(self, *args: str) -> str:
         """What git says. Fails with git's own words."""

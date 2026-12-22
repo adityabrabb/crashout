@@ -144,6 +144,27 @@ class Needs(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertRegex(said, r'MISSED   shop.py:2 +gone: if kites < 0:')
 
+    def test_one_folder_of_a_repository_with_packages(self):
+        self.temp.cleanup()
+        self.folder = Path(self.temp.name, 'R&D', 'shop')
+        self.folder.mkdir(parents=True)
+        self.git('init', '--quiet', '..')
+        self.write('shop.py', BEFORE)
+        self.write('.gitignore', 'vendor/\nkey.txt\n__pycache__/\n')
+        self.commit()
+        self.write('shop.py', AFTER)
+        self.write('test_shop.py', TESTS + (
+            '        self.assertTrue(open("vendor/kite.txt").read())\n'
+            '        self.assertTrue(open("key.txt").read())\n'))
+        self.write('vendor/kite.txt', 'paper')
+        self.write('key.txt', 'made up')
+        code, said = self.todphod('--with', 'key.txt')
+        self.assertEqual(code, 1, said)
+        self.assertIn('noticed  shop/shop.py:2', said)
+        self.assertIn('MISSED   shop/shop.py:9', said)
+        self.assertEqual((self.folder / 'vendor/kite.txt').read_text(),
+                         'paper')
+
     def test_says_what_is_wrong(self):
         self.write('list.txt', '# nowhere\nshop.py\n- not in there\n')
         code, said = self.todphod('list.txt')

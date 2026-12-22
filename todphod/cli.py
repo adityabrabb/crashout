@@ -63,14 +63,15 @@ def collect(said: argparse.Namespace, project: Project,
 def break_it(said: argparse.Namespace, command: list[str]) -> int:
     """Try every breakage. Returns how many the tests missed."""
     project = Project(Path.cwd())
-    extra = project.dependencies() + said.extra
+    extra = project.dependencies() + [project.inside + name
+                                      for name in said.extra]
     found, about = collect(said, project)
     if not found:
         print('There is nothing to break. Change some code first, or use '
               '--since or a list.')
         return 0
     with copy_of(project, extra) as folder:
-        whole = run(command, folder, None)
+        whole = run(command, folder / project.inside, None)
     if not whole.passed:
         raise ValueError('your tests fail before anything is broken:\n'
                          + whole.output[-TAIL:])
@@ -82,7 +83,7 @@ def break_it(said: argparse.Namespace, command: list[str]) -> int:
         """True when the tests notice."""
         with copy_of(project, extra) as folder:
             item.apply(folder)
-            return not run(command, folder, limit).passed
+            return not run(command, folder / project.inside, limit).passed
 
     missed = 0
     with ThreadPoolExecutor(max(1, said.jobs)) as pool:
