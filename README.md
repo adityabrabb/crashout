@@ -1,18 +1,19 @@
-# Todphod तोड़फोड़
+# Crashout
 
 **Breaks your code on purpose, and shows what your tests would never miss.**
 
-*Todphod* is Hindi for smashing things up.
+To *crash out* is slang for losing it. Your code does it here on purpose, and
+you see whether your tests even notice.
 
 Your AI agent changed forty places and says all tests pass. But would they
-fail if one of those changes were not there? Todphod takes the changes back
+fail if one of those changes were not there? Crashout takes the changes back
 one at a time, each in its own throwaway copy, and runs your tests on every
 copy. If they still pass, nothing guards that change.
 
 This is from the evening it was written, on a real project:
 
 ```console
-$ todphod --since 21c513d --only src/core/s -- node --import tsx --test tests/shelf.test.ts ...
+$ crashout --since 21c513d --only src/core/s -- node --import tsx --test tests/shelf.test.ts ...
 36 to try, since 21c513d, undone one at a time. The tests take 0.8 s each time.
 
   ...
@@ -36,7 +37,7 @@ touched, and nothing leaves your computer.
 You need Python 3.10 or newer, and git.
 
 ```sh
-pip install git+https://github.com/adityabrabb/todphod
+pip install git+https://github.com/adityabrabb/crashout
 ```
 
 ## Use it
@@ -44,9 +45,9 @@ pip install git+https://github.com/adityabrabb/todphod
 Everything after `--` is the command that runs your tests.
 
 ```sh
-todphod -- npm test                       # what you have not committed yet
-todphod --since main -- pytest -q         # a whole branch
-todphod --only src/store -- go test ./... # only some of it
+crashout -- npm test                       # what you have not committed yet
+crashout --since main -- pytest -q         # a whole branch
+crashout --only src/store -- go test ./... # only some of it
 ```
 
 With nothing left to commit, it takes back the last commit. New files count
@@ -71,7 +72,7 @@ src/cart.py
 ```
 
 ```sh
-todphod breakages.txt -- pytest -q
+crashout breakages.txt -- pytest -q
 ```
 
 After `#` comes a title, then the file, then the text to replace (`-`) and
@@ -96,7 +97,7 @@ a good form to ask an agent for: *write ten breakages for this change*.
 For breakages it thinks up itself, look at mutation testers such as
 [Stryker](https://stryker-mutator.io),
 [mutmut](https://github.com/boxed/mutmut) or
-[universalmutator](https://github.com/agroce/universalmutator). Todphod only
+[universalmutator](https://github.com/agroce/universalmutator). Crashout only
 asks about the lines you just changed.
 
 Made while testing [Dimaag](https://github.com/adityabrabb/dimaag).

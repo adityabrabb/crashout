@@ -30,7 +30,7 @@ class Shop(unittest.TestCase):
 '''
 
 
-class Todphod(unittest.TestCase):
+class Crashout(unittest.TestCase):
     """Runs the real command in a real repository."""
 
     def setUp(self):
@@ -61,12 +61,12 @@ class Todphod(unittest.TestCase):
         self.git('add', '.')
         self.git('commit', '--quiet', '-m', 'x')
 
-    def todphod(self, *args, tests=('-m', 'unittest')):
+    def crashout(self, *args, tests=('-m', 'unittest')):
         """Run it. Returns the exit code and everything it printed."""
         env = {**os.environ, 'PYTHONPATH': str(HERE),
                'PYTHONIOENCODING': 'utf-8'}
         done = subprocess.run(
-            [sys.executable, '-m', 'todphod', *args, '--', sys.executable,
+            [sys.executable, '-m', 'crashout', *args, '--', sys.executable,
              *tests], cwd=self.folder, env=env, capture_output=True,
             encoding='utf-8')
         return done.returncode, done.stdout + done.stderr
@@ -84,14 +84,14 @@ shop.py
 -     return total - 10 if kites >= 10 else total
 +     return total
 ''')
-        code, said = self.todphod('breakages.txt')
+        code, said = self.crashout('breakages.txt')
         self.assertEqual(code, 1, said)
         self.assertIn('MISSED   negative numbers are welcome', said)
         self.assertIn('noticed  the discount is gone', said)
         self.assertIn('1 of 2 could be broken', said)
 
     def test_undoes_a_change_that_is_not_committed(self):
-        code, said = self.todphod()
+        code, said = self.crashout()
         self.assertEqual(code, 1, said)
         self.assertRegex(said, r'noticed  shop.py:2 ')
         self.assertRegex(said, r'MISSED   shop.py:9 .*def greet')
@@ -99,12 +99,12 @@ shop.py
 
     def test_undoes_the_last_commit_or_a_branch(self):
         self.commit()
-        self.assertIn('def greet', self.todphod()[1])
+        self.assertIn('def greet', self.crashout()[1])
         self.write('more.py', 'KITES = 3\n')
         self.commit()
-        self.assertNotIn('def greet', self.todphod()[1])
-        self.assertIn('def greet', self.todphod('--since', 'HEAD~2')[1])
-        only = self.todphod('--since', 'HEAD~2', '--only', 'more.py')[1]
+        self.assertNotIn('def greet', self.crashout()[1])
+        self.assertIn('def greet', self.crashout('--since', 'HEAD~2')[1])
+        only = self.crashout('--since', 'HEAD~2', '--only', 'more.py')[1]
         self.assertIn('1 of 1', only)
 
     def test_the_project_itself_never_changes(self):
@@ -119,19 +119,19 @@ class Needs(unittest.TestCase):
         self.assertEqual(Path('vendor/kept.txt').read_text(), 'kept')
         self.assertEqual(Path('key.txt').read_text(), 'kept')
 ''')
-        code, said = self.todphod('--with', 'key.txt')
+        code, said = self.crashout('--with', 'key.txt')
         self.assertEqual(code, 1, said)
         self.assertEqual((self.folder / 'shop.py').read_bytes().decode(),
                          AFTER)
         self.assertTrue((self.folder / 'vendor/kept.txt').exists())
-        left = Path(tempfile.gettempdir()).glob('todphod-*')
+        left = Path(tempfile.gettempdir()).glob('crashout-*')
         self.assertEqual([x for x in left if (x / 'shop.py').exists()], [])
 
     def test_windows_line_endings(self):
         self.write('shop.py', AFTER.replace('\n', '\r\n'))
         self.write('list.txt', '# two lines\nshop.py\n-     total = kites * 5\n'
                    '-     return total - 10\n+     return 0\n')
-        self.assertIn('noticed  two lines', self.todphod('list.txt')[1])
+        self.assertIn('noticed  two lines', self.crashout('list.txt')[1])
 
     def test_lines_that_were_taken_out_come_back(self):
         self.write('shop.py', AFTER.replace(
@@ -140,7 +140,7 @@ class Needs(unittest.TestCase):
         self.write('shop.py', AFTER.replace(
             '    if kites < 0:\n'
             "        raise ValueError('less than nothing')\n", ''))
-        code, said = self.todphod()
+        code, said = self.crashout()
         self.assertEqual(code, 1, said)
         self.assertRegex(said, r'MISSED   shop.py:2 +gone: if kites < 0:')
 
@@ -158,7 +158,7 @@ class Needs(unittest.TestCase):
             '        self.assertTrue(open("key.txt").read())\n'))
         self.write('vendor/kite.txt', 'paper')
         self.write('key.txt', 'made up')
-        code, said = self.todphod('--with', 'key.txt')
+        code, said = self.crashout('--with', 'key.txt')
         self.assertEqual(code, 1, said)
         self.assertIn('noticed  shop/shop.py:2', said)
         self.assertIn('MISSED   shop/shop.py:9', said)
@@ -167,13 +167,13 @@ class Needs(unittest.TestCase):
 
     def test_says_what_is_wrong(self):
         self.write('list.txt', '# nowhere\nshop.py\n- not in there\n')
-        code, said = self.todphod('list.txt')
+        code, said = self.crashout('list.txt')
         self.assertEqual(code, 2)
         self.assertIn('these lines are 0 times in shop.py', said)
-        code, said = self.todphod('--since', 'nowhere')
+        code, said = self.crashout('--since', 'nowhere')
         self.assertEqual(code, 2)
         self.assertIn('Needed a single revision', said)
-        code, said = self.todphod(tests=('-c', 'raise SystemExit("oh no")'))
+        code, said = self.crashout(tests=('-c', 'raise SystemExit("oh no")'))
         self.assertEqual(code, 2)
         self.assertRegex(said, r'fail before anything is broken:\s+oh no')
 

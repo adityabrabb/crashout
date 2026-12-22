@@ -21,7 +21,7 @@ TAIL = 2000
 def options() -> argparse.ArgumentParser:
     """What can be said on the command line."""
     say = argparse.ArgumentParser(
-        prog='todphod', usage='todphod [LIST] [options] -- TEST COMMAND',
+        prog='crashout', usage='crashout [LIST] [options] -- TEST COMMAND',
         description='Breaks your code on purpose, in throwaway copies, and '
         'shows which breakages your tests do not notice. Without a list it '
         'undoes each piece of your last change, one at a time.')
@@ -102,11 +102,11 @@ def main() -> int:
     args, command = split(sys.argv[1:])
     said = options().parse_args(args)
     if not command:
-        print('todphod: how do you run your tests? For example:\n'
-              '  todphod -- npm test', file=sys.stderr)
+        print('crashout: how do you run your tests? For example:\n'
+              '  crashout -- npm test', file=sys.stderr)
         return WRONG
     try:
         return MISSED if break_it(said, command) else 0
     except (ValueError, OSError) as error:
-        print(f'todphod: {error}', file=sys.stderr)
+        print(f'crashout: {error}', file=sys.stderr)
         return WRONG

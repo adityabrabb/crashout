@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "todphod"
-version = "1.0.1"
+name = "crashout"
+version = "1.1.0"
 description = "Breaks your code on purpose, in throwaway copies, and shows which changes your tests would never miss."
 readme = "README.md"
 license = "MIT"
@@ -15,11 +15,11 @@ dependencies = []
 keywords = ["testing", "mutation-testing", "code-review", "ai-agents", "git"]
 
 [project.urls]
-Homepage = "https://github.com/adityabrabb/todphod"
-Issues = "https://github.com/adityabrabb/todphod/issues"
+Homepage = "https://github.com/adityabrabb/crashout"
+Issues = "https://github.com/adityabrabb/crashout/issues"
 
 [project.scripts]
-todphod = "todphod.cli:main"
+crashout = "crashout.cli:main"
 
 [tool.setuptools]
-packages = ["todphod"]
+packages = ["crashout"]

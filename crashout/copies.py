@@ -16,7 +16,7 @@ if WINDOWS:
 @contextmanager
 def copy_of(project: Project, extra: list[str]) -> Iterator[Path]:
     """A copy that is deleted afterwards, whatever happens."""
-    folder = Path(tempfile.mkdtemp(prefix='todphod-'))
+    folder = Path(tempfile.mkdtemp(prefix='crashout-'))
     links = []
     try:
         for name in project.files() + extra:
