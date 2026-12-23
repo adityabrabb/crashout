@@ -100,6 +100,6 @@ For breakages it thinks up itself, look at mutation testers such as
 [universalmutator](https://github.com/agroce/universalmutator). Crashout only
 asks about the lines you just changed.
 
-Made while testing [Dimaag](https://github.com/adityabrabb/dimaag).
+Made while testing [Neurodrill](https://github.com/adityabrabb/neurodrill).
 
 MIT licence.
