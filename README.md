@@ -2,6 +2,8 @@
 
 **Breaks your code on purpose, and shows what your tests would never miss.**
 
+![The line "if coupon > full:" is taken out. Tests without it: pass. MISSED.](docs/demo.gif)
+
 To *crash out* is slang for losing it. Your code does it here on purpose, and
 you see whether your tests even notice.
 
